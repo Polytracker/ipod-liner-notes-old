@@ -44,8 +44,8 @@ Two front ends run them:
 - **`Run liner notes pages.ps1`**: bios, album notes, track notes and credits,
   with live output and a log file each.
 
-Both start with a read-only `chkdsk` of the iPod, unless `check disk before
-writing = no`, and stop, writing nothing, if it reports errors. Writing to a
+With `check disk before writing = yes` (off by default), both start with a
+read-only `chkdsk` of the iPod and stop, writing nothing, if it reports errors. Writing to a
 damaged FAT spreads the damage. chkdsk's output is shown and its questions
 answered N (`echo N|`, `'N' |`): read-only, the answer changes nothing, and
 hidden output once left the run waiting at a question no one could see. The repair

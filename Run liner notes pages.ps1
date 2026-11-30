@@ -32,16 +32,14 @@ if (-not $conf["IPOD"] -or -not (Test-Path $conf["MUSIC"])) {
 $ipod = $conf["IPOD"] + "\"
 $music = $conf["MUSIC"]
 
-# A read-only disk check first, unless the settings file says
-# "check disk before writing = no" (on a full iPod it can take 10 minutes or
-# more). Writing to a disk that already has errors can spread them, so on
-# errors stop and say how to repair it. chkdsk's own messages show while it
-# works; a question it asks, even read only ("Convert lost chains to
-# files?"), is answered N: read only, the answer changes nothing.
-Step "Checking the iPod's disk, read only"
-if (Select-String -Path "iPod Liner Notes settings.txt" -Pattern '^\s*check disk before writing\s*=\s*no' -Quiet) {
-    Note "Skipped: check disk before writing = no in the settings file"
-} else {
+# A read-only disk check first, when the settings file says
+# "check disk before writing = yes" (off by default: on a full iPod it can
+# take 10 minutes or more). Writing to a disk that already has errors can
+# spread them, so on errors stop and say how to repair it. chkdsk's own
+# messages show while it works; a question it asks, even read only ("Convert
+# lost chains to files?"), is answered N: read only, the answer changes nothing.
+if (Select-String -Path "iPod Liner Notes settings.txt" -Pattern '^\s*check disk before writing\s*=\s*yes' -Quiet) {
+    Step "Checking the iPod's disk, read only"
     Note "On a full iPod this can take 10 minutes or more; chkdsk's own messages show below."
     Note "It changes nothing, so Ctrl+C is safe."
     Note "Windows will say 'Access is denied' and that the volume is in use: that's normal. The check only reads the iPod."

@@ -62,19 +62,17 @@ if not exist "%MUSIC%\" (
     exit /b 1
 )
 
-rem A read-only disk check first, unless the settings file says
-rem "check disk before writing = no" (on a full iPod it can take 10 minutes
-rem or more). Writing to a disk that already has errors can spread them, so
-rem on errors stop and say how to repair it. chkdsk's own messages show while
-rem it works; a question it asks, even read only ("Convert lost chains to
-rem files?"), is answered N for you: read only, the answer changes nothing.
+rem A read-only disk check first, when the settings file says
+rem "check disk before writing = yes" (off by default: on a full iPod it can
+rem take 10 minutes or more). Writing to a disk that already has errors can
+rem spread them, so on errors stop and say how to repair it. chkdsk's own
+rem messages show while it works; a question it asks, even read only
+rem ("Convert lost chains to files?"), is answered N for you: read only, the
+rem answer changes nothing.
+findstr /r /i /c:"^ *check disk before writing *= *yes" "iPod Liner Notes settings.txt" >nul 2>&1
+if errorlevel 1 goto :disk_done
 echo.
 echo %HEAD%▸ Checking the iPod's disk, read only%OFF%
-findstr /r /i /c:"^ *check disk before writing *= *no" "iPod Liner Notes settings.txt" >nul 2>&1
-if not errorlevel 1 (
-    echo %DIM%  · Skipped: check disk before writing = no in the settings file%OFF%
-    goto :disk_done
-)
 echo %DIM%  · On a full iPod this can take 10 minutes or more; chkdsk's own messages show%OFF%
 echo %DIM%    below. It changes nothing, so Ctrl+C is safe.%OFF%
 echo %DIM%  · Windows will say "Access is denied" and that the volume is in use: that's%OFF%

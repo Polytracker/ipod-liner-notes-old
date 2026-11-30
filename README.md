@@ -503,7 +503,7 @@ the same text twice. A whole library uses a small part of the free allowance.
 | Database or art cache step says FAILED | Switch the iPod on once with PodBox, then try again, or run the update on the iPod (see **Updating the iPod's database**). |
 | Track notes or credits say **Run ids.py first** | Run `python ids.py` in the tool's folder, then run them again. |
 | `running scripts is disabled on this system` | Start the PowerShell script with `powershell -ExecutionPolicy Bypass -File ".\Run liner notes pages.ps1"`, as shown in **Track notes and credits**. |
-| The disk check found errors | Close any Explorer windows on the iPod, open PowerShell as administrator and run `chkdsk G: /f` (with your iPod's drive letter), then run the tool again. If it asks "Convert lost chains to files?", **N** is the better answer on an iPod: the lost pieces are half-written caches the player makes again. |
+| The disk check found errors | Close any Explorer windows on the iPod, open PowerShell as administrator and run `echo N | chkdsk G: /f /x` (with your iPod's drive letter), then run the tool again. `/x` lets chkdsk lock the iPod without stopping to ask, and `echo N` answers its "Convert lost chains to files?" with **N**, the better answer on an iPod: the lost pieces are half-written caches the player makes again. |
 | An album's pages are missing or about the wrong edition | If it's in **Albums not identified.txt**, that says what was tried and why it was turned down. Tagging it in MusicBrainz Picard puts its IDs in the tags, and `ids.py` uses those first. |
 
 ---

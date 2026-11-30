@@ -37,7 +37,7 @@ if (Select-String -Path "iPod Liner Notes settings.txt" -Pattern '^\s*check disk
     if ($LASTEXITCODE -ge 3) {
         Write-Host "The disk check found errors on the iPod, or couldn't run. Nothing has been written to it."
         Write-Host "To repair it: close any programs and File Explorer windows using the iPod,"
-        Write-Host "open PowerShell as administrator and run:  chkdsk $($conf['IPOD']) /f"
+        Write-Host "open PowerShell as administrator and run:  echo N | chkdsk $($conf['IPOD']) /f /x"
         Write-Host "Then run this again."
         exit 1
     }

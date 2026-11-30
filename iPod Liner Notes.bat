@@ -65,7 +65,7 @@ if errorlevel 3 (
     echo The disk check found errors on the iPod, or couldn't run.
     echo Nothing has been written to it.
     echo To repair it: close any programs and File Explorer windows using the
-    echo iPod, open PowerShell as administrator and run:  chkdsk %IPOD% /f
+    echo iPod, open PowerShell as administrator and run:  echo N ^| chkdsk %IPOD% /f /x
     echo Then run this file again.
     echo.
     pause

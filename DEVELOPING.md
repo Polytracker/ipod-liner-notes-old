@@ -38,7 +38,10 @@ Both start with a read-only `chkdsk` of the iPod, unless `check disk before
 writing = no`, and stop, writing nothing, if it reports errors. Writing to a
 damaged FAT spreads the damage. chkdsk's output is shown and its questions
 answered N (`echo N|`, `'N' |`): read-only, the answer changes nothing, and
-hidden output once left the run waiting at a question no one could see.
+hidden output once left the run waiting at a question no one could see. The repair
+they suggest is `echo N | chkdsk <drive> /f /x`: without `/x`, chkdsk asks
+whether to force a dismount, and the `N` meant for lost chains
+would refuse it, so nothing is repaired.
 
 `iPod Liner Notes settings.txt` holds the drive, the music folder, recheck
 intervals and the keys. `artist_bios.batch_settings()` reads it for the two

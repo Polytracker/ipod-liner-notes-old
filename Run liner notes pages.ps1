@@ -8,6 +8,17 @@ $env:PYTHONIOENCODING = "utf-8"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8   # names with accents and Japanese show correctly
 $env:PYTHONUNBUFFERED = "1"   # show progress as it happens, not when each script ends
 
+# The notes wiki's look: an orange heading per step, a green tick when done,
+# grey notes. Written as character codes, as Windows PowerShell reads a script
+# without a byte order mark in the PC's own code page.
+$arrow, $tick, $dot = [char]0x25B8, [char]0x2713, [char]0x00B7
+function Step($text) { Write-Host ""; Write-Host "$arrow $text" -ForegroundColor DarkYellow }
+function Note($text) { Write-Host "  $dot $text" -ForegroundColor DarkGray }
+function Done($text) { Write-Host "  $tick " -ForegroundColor Green -NoNewline; Write-Host $text }
+function Fail($text) { Write-Host "  x $text" -ForegroundColor Red }
+
+python banner.py "  iPod Liner Notes: artist bios, album notes, track notes and credits"
+
 # the iPod drive and music folder, from iPod Liner Notes settings.txt
 $conf = @{}
 python -c "import artist_bios; artist_bios.batch_settings()" | ForEach-Object {
@@ -15,7 +26,7 @@ python -c "import artist_bios; artist_bios.batch_settings()" | ForEach-Object {
     $conf[$k] = $v
 }
 if (-not $conf["IPOD"] -or -not (Test-Path $conf["MUSIC"])) {
-    Write-Host "Can't find the iPod's music folder. Is the iPod plugged in?"
+    Fail "Can't find the iPod's music folder. Is the iPod plugged in?"
     exit 1
 }
 $ipod = $conf["IPOD"] + "\"
@@ -27,29 +38,31 @@ $music = $conf["MUSIC"]
 # errors stop and say how to repair it. chkdsk's own messages show while it
 # works; a question it asks, even read only ("Convert lost chains to
 # files?"), is answered N: read only, the answer changes nothing.
+Step "Checking the iPod's disk, read only"
 if (Select-String -Path "iPod Liner Notes settings.txt" -Pattern '^\s*check disk before writing\s*=\s*no' -Quiet) {
-    Write-Host "Disk check skipped: check disk before writing = no in the settings file."
+    Note "Skipped: check disk before writing = no in the settings file"
 } else {
-    Write-Host "Checking the iPod's disk, read only. On a full iPod this can take 10 minutes"
-    Write-Host "or more; chkdsk's own messages show below while it works. It changes"
-    Write-Host "nothing, so Ctrl+C is safe."
+    Note "On a full iPod this can take 10 minutes or more; chkdsk's own messages show below."
+    Note "It changes nothing, so Ctrl+C is safe."
     'N' | chkdsk $conf["IPOD"]
     if ($LASTEXITCODE -ge 3) {
-        Write-Host "The disk check found errors on the iPod, or couldn't run. Nothing has been written to it."
-        Write-Host "To repair it: close any programs and File Explorer windows using the iPod,"
-        Write-Host "open PowerShell as administrator and run:  echo N | chkdsk $($conf['IPOD']) /f /x"
-        Write-Host "Then run this again."
+        Fail "The disk check found errors on the iPod, or couldn't run. Nothing has been written to it."
+        Write-Host "    To repair it: close any programs and File Explorer windows using the iPod,"
+        Write-Host "    open PowerShell as administrator and run:  echo N | chkdsk $($conf['IPOD']) /f /x"
+        Write-Host "    Then run this again."
         exit 1
     }
-    Write-Host "Disk OK."
+    Done "Disk OK"
 }
 
-Write-Host "== 1 of 4: artist bios"
+Step "Artist bios (1 of 4)"
 python artist_bios.py $music --ipod $ipod --retry-not-found 2>&1 | Tee-Object "bios log.txt"
-Write-Host "== 2 of 4: album notes"
+Step "Album notes (2 of 4)"
 python liner_notes.py $music --ipod $ipod --retry-not-found 2>&1 | Tee-Object "notes log.txt"
-Write-Host "== 3 of 4: track notes"
+Step "Track notes (3 of 4)"
 python track_notes.py $music --ipod $ipod 2>&1 | Tee-Object "track notes log.txt"
-Write-Host "== 4 of 4: credits"
+Step "Credits (4 of 4)"
 python credits.py $music --ipod $ipod 2>&1 | Tee-Object "credits log.txt"
-Write-Host "Done. Eject the iPod."
+Step "Finished"
+Note "Each step's output is saved beside this file: bios log.txt, notes log.txt, track notes log.txt, credits log.txt"
+Done "Eject the iPod in File Explorer before unplugging it."

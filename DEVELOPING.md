@@ -24,6 +24,7 @@ whole interface between the two.
 | `translate.py` | nothing: DeepL translation, used by the four above | — |
 | `preview.py` | PNG pictures of Credits pages, drawn with the iPod's own fonts | the credits files |
 | `link_dryrun.py` | a report of who links to whom for Other Appearances, without writing pages | `ids.py`'s cache |
+| `banner.py` | nothing: the title the two front ends show, "podbox liner notes" beside a boxed note in sunset colours. The notes wiki's `wiki/show.py` draws the same; change both together | — |
 | `library_state.py` | nothing on the iPod: `ipod files.json` on the PC, every file's size and date outside `.rockbox`, `Notes` and Windows' folders, plus the PodBox version. `check` exits 0 when nothing has changed; `save` records the iPod | the iPod's file list |
 
 Two front ends run them:
@@ -33,7 +34,12 @@ Two front ends run them:
   `.rockbox\tools`, which it skips when `library_state.py check` finds
   nothing changed since both last succeeded (it runs `save` after them).
   Photos run with `--quiet-skips`, so artists that already have one are
-  counted, not listed. The install script in the PodBox project runs it
+  counted, not listed, and `art_fetch.py`'s settings block is left out;
+  `get_artist_folders()` stops at an artist's first music file. Its
+  output matches the notes wiki's: an orange heading per step, a green
+  tick when done, grey notes, a summary line per step. Run by the notes
+  wiki's `Update iPod.bat`, `PODBOX_IPOD` gives it the iPod's drive (over
+  the settings file's) and it leaves out the title and the final pause. The install script in the PodBox project runs it
   after a firmware install when there's new music.
 - **`Run liner notes pages.ps1`**: bios, album notes, track notes and credits,
   with live output and a log file each.
@@ -192,7 +198,7 @@ never deleted.
 python -m pytest -q
 ```
 
-About 110 offline tests in `tests/`, with no network: the release matching,
+About 111 offline tests in `tests/`, with no network: the release matching,
 credit grouping and role names, the file formats, translation credits and
 the switches. Add one for any change to what's written onto the iPod.
 

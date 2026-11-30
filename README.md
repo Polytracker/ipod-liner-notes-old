@@ -26,7 +26,7 @@ did is included here, unchanged, alongside the new artist bios and liner notes.
 > - **Written with AI.** The changes to `art_fetch.py`, and all the other
 >   scripts here (`artist_fallback.py`, `ids.py`, `artist_bios.py`,
 >   `liner_notes.py`, `track_notes.py`, `credits.py`, `translate.py`,
->   `preview.py`, `link_dryrun.py`, `library_state.py`, `iPod Liner Notes.bat` and
+>   `preview.py`, `link_dryrun.py`, `library_state.py`, `banner.py`, `iPod Liner Notes.bat` and
 >   `Run liner notes pages.ps1`), were written with the help of Claude, an AI
 >   assistant made by Anthropic, at my direction.
 >   I've used them on my own iPod Classic, but they haven't been tested more
@@ -134,6 +134,7 @@ You should now have these files in that folder:
 | `track_notes.py` | Writes notes for songs with their own write-up, for the Track page. |
 | `credits.py` | Writes each album's credits for the Credits page. |
 | `translate.py` | Translates text for artists who don't work in English, when you add a DeepL key. |
+| `banner.py` | The title the `.bat` and the PowerShell script show when they start. |
 | `library_state.py` | Tells the `.bat` whether anything on the iPod has changed since the last update, so it can skip the database and art cache. |
 | `preview.py`, `link_dryrun.py` | Checking tools for changing the scripts; you don't need them (see `DEVELOPING.md`). |
 | `iPod Liner Notes settings.txt` | Settings for the pages (see [Settings](#settings)). |
@@ -190,6 +191,12 @@ The tool assumes your iPod shows up as drive **G:** with its music in
    on where it left off.
 4. When it says it has finished, eject the iPod as normal. The pictures are
    in **Artist Portraits** when it restarts.
+
+If you use the [notes wiki](https://github.com/Polytracker/podbox-notes-wiki),
+its **Update iPod.bat** runs this `.bat` for you after writing the wiki, on
+whichever drive the iPod is, so you needn't start it yourself. Keep this
+folder beside the notes wiki's, as `iPod Liner Notes`, and it's found by
+itself.
 
 If Windows shows **"Windows protected your PC"** the first time, click
 **More info**, then **Run anyway**. That appears for any downloaded `.bat`
@@ -587,7 +594,7 @@ credits, with a log of each.
 
 ## Checking changes
 
-`python -m pytest -q` (after `pip install pytest`) runs about 110 offline
+`python -m pytest -q` (after `pip install pytest`) runs about 111 offline
 checks of the cases that have tripped real runs: the wrong edition or a song
 or video taken for an album, lost quote marks, untidy scores, reissue years,
 names too long for the iPod, credit groups and role names, the file formats,

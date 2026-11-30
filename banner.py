@@ -3,7 +3,7 @@ banner.py -- the title iPod Liner Notes.bat shows when it starts.
 
   python banner.py "subtitle"
 
-"podbox liner notes" beside a boxed note, in sunset colours, as wide as the
+"ipod liner notes" beside a boxed note, in sunset colours, as wide as the
 window allows; plain text when the window can't show colour or the block
 characters. The notes wiki (Polytracker/podbox-notes-wiki) draws the same
 title from its wiki/show.py: change both together.
@@ -28,7 +28,7 @@ GLYPHS = {
     "s": ["....", "....", ".###", "#...", ".##.", "...#", "###.", "....", "...."],
     " ": ["..", "..", "..", "..", "..", "..", "..", "..", ".."],
 }
-TITLE = "podbox liner notes"
+TITLE = "ipod liner notes"
 SUNSET = ((255, 200, 60), (255, 160, 40), (255, 110, 30), (240, 70, 70), (200, 50, 120))
 
 

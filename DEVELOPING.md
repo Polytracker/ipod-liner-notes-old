@@ -24,7 +24,7 @@ whole interface between the two.
 | `translate.py` | nothing: DeepL translation, used by the four above | — |
 | `preview.py` | PNG pictures of Credits pages, drawn with the iPod's own fonts | the credits files |
 | `link_dryrun.py` | a report of who links to whom for Other Appearances, without writing pages | `ids.py`'s cache |
-| `banner.py` | nothing: the title the two front ends show, "podbox liner notes" beside a boxed note in sunset colours. The notes wiki's `wiki/show.py` draws the same; change both together | — |
+| `banner.py` | nothing: the title the two front ends show, "ipod liner notes" beside a boxed note in sunset colours. The notes wiki's `wiki/show.py` draws the same; change both together | — |
 | `library_state.py` | nothing on the iPod: `ipod files.json` on the PC, every file's size and date outside `.rockbox`, `Notes` and Windows' folders, plus the PodBox version. `check` exits 0 when nothing has changed; `save` records the iPod | the iPod's file list |
 
 Two front ends run them:

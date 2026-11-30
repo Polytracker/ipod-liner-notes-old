@@ -44,6 +44,7 @@ if (Select-String -Path "iPod Liner Notes settings.txt" -Pattern '^\s*check disk
 } else {
     Note "On a full iPod this can take 10 minutes or more; chkdsk's own messages show below."
     Note "It changes nothing, so Ctrl+C is safe."
+    Note "Windows will say 'Access is denied' and that the volume is in use: that's normal. The check only reads the iPod."
     'N' | chkdsk $conf["IPOD"]
     if ($LASTEXITCODE -ge 3) {
         Fail "The disk check found errors on the iPod, or couldn't run. Nothing has been written to it."

@@ -77,6 +77,8 @@ if not errorlevel 1 (
 )
 echo %DIM%  · On a full iPod this can take 10 minutes or more; chkdsk's own messages show%OFF%
 echo %DIM%    below. It changes nothing, so Ctrl+C is safe.%OFF%
+echo %DIM%  · Windows will say "Access is denied" and that the volume is in use: that's%OFF%
+echo %DIM%    normal. The check only reads the iPod, which it can do while it's in use.%OFF%
 echo N| chkdsk %IPOD%
 if errorlevel 3 (
     echo.

@@ -210,17 +210,18 @@ If Windows shows **"Windows protected your PC"** the first time, click
 **More info**, then **Run anyway**. That appears for any downloaded `.bat`
 file.
 
-With `check disk before writing = yes` in the settings file, both the `.bat`
-and `Run liner notes pages.ps1` start with a read-only disk check of the
-iPod. It's off by default: on a full iPod it can take 10 minutes or more,
-and Windows already offers to scan a drive that wasn't ejected properly.
-Turn it on if your iPod has had damaged files. chkdsk's own messages show
-while it works (its "Access is denied" only means it can't lock the iPod
-while it's in use, and reads it anyway), and any question it asks ("Convert
-lost chains to files?") is answered for you, since a read-only check changes
-nothing whatever the answer. If it finds errors they stop with nothing
-written, and say how to repair the disk: writing to a damaged disk spreads
-the damage.
+With `check disk before writing = yes` in the settings file, the `.bat` ends
+with a read-only disk check of the iPod, and `Run liner notes pages.ps1`
+starts with one. It's off by default: on a full iPod it can take 10 minutes
+or more, and Windows already offers to scan a drive that wasn't ejected
+properly. Turn it on if your iPod has had damaged files. chkdsk's own
+messages show while it works (its "Access is denied" only means it can't lock
+the iPod while it's in use, and reads it anyway), and any question it asks
+("Convert lost chains to files?") is answered for you, since a read-only
+check changes nothing whatever the answer. If it finds errors it says how to
+repair the disk: repair it before writing anything else, as writing to a
+damaged disk spreads the damage. `Run liner notes pages.ps1` stops there
+with nothing written.
 
 ### Track notes and credits
 
@@ -341,7 +342,7 @@ save; it takes effect on the next run.
 | `notes recheck days` | `365` | The same for an album's liner notes |
 | `banners` | `yes` | Fetch the banner pictures. `no` writes the text only |
 | `refresh after podbox install` | `no` | Whether the PodBox install script runs the `.bat` after every install. `no` runs it only when there is new music or the database was rebuilt (see **Running it when you install PodBox**) |
-| `check disk before writing` | `no` | Whether the `.bat`, the PowerShell script and the PodBox install script check the iPod's disk, read only, before writing to it. It finds damage Windows doesn't always warn about, but can take 10 minutes or more on a full iPod |
+| `check disk before writing` | `no` | Whether the `.bat` (at the end), the PowerShell script and the PodBox install script (before writing) check the iPod's disk, read only. It finds damage Windows doesn't always warn about, but can take 10 minutes or more on a full iPod |
 | `discogs token` | empty | Your Discogs personal token, an extra source for both |
 | `deepl key` | empty | Your DeepL key, to translate bios and notes for artists who don't work in English (see **Translation**) |
 

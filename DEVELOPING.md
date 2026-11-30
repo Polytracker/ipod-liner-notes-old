@@ -44,9 +44,13 @@ Two front ends run them:
 - **`Run liner notes pages.ps1`**: bios, album notes, track notes and credits,
   with live output and a log file each.
 
-With `check disk before writing = yes` (off by default), both start with a
-read-only `chkdsk` of the iPod and stop, writing nothing, if it reports errors. Writing to a
-damaged FAT spreads the damage. chkdsk's output is shown and its questions
+With `check disk before writing = yes` (off by default), both run a
+read-only `chkdsk` of the iPod. The `.ps1` runs it first and stops, writing
+nothing, if it reports errors: writing to a damaged FAT spreads the damage.
+The `.bat` runs it last, reports errors in its summary and exits 1. Trap:
+after chkdsk, Windows reads the iPod's folders afresh, so every step after
+it is slower (the photo step's folder check goes from instant to about 14
+seconds on a 166-artist iPod). chkdsk's output is shown and its questions
 answered N (`echo N|`, `'N' |`): read-only, the answer changes nothing, and
 hidden output once left the run waiting at a question no one could see. The repair
 they suggest is `echo N | chkdsk <drive> /f /x`: without `/x`, chkdsk asks

@@ -1012,7 +1012,10 @@ def process_album_folder(folder: Path, args: argparse.Namespace, creds: Credenti
     return False,"not-found"
 
 def run_artist(root: Path, args: argparse.Namespace, creds: Credentials, session: requests.Session, limiter: RateLimiter) -> int:
+    started=time.time()
     cache_path=root/ARTIST_CACHE_FILENAME; cache=load_cache(cache_path,"artists"); folders=get_artist_folders(root)
+    # The record lives on the iPod: rewrite it only when a search changed it
+    before=json.dumps(cache, sort_keys=True)
     if not args.quiet_skips:
         print("\n=== Artist artwork ==="); print(f"Artist folders : {len(folders)}"); print(f"Cache file     : {cache_path}")
     saved=0; by={}; have=0
@@ -1024,9 +1027,11 @@ def run_artist(root: Path, args: argparse.Namespace, creds: Credentials, session
             print(f"\n--- Artist {i}/{len(folders)} ---")
             ok,src=process_artist_folder(folder,args,creds,session,limiter,cache)
             if ok: saved+=1; by[src]=by.get(src,0)+1
-    finally: save_cache(cache_path,cache)
+    finally:
+        if json.dumps(cache, sort_keys=True) != before: save_cache(cache_path,cache)
     if args.quiet_skips:
-        print(f"{len(folders)} artists: {have} already had a photo, {saved} found this run")
+        took=int(time.time()-started)
+        print(f"{len(folders)} artists: {have} already had a photo, {saved} found this run ({took//60}:{took%60:02d})")
     else:
         print("\nArtist summary\n--------------"); print(f"Artist folders scanned : {len(folders)}"); print(f"Artist artwork saved   : {saved}")
     for src,count in sorted(by.items()): print(f"  {src:<18}: {count}")

@@ -24,6 +24,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+import time
 from io import BytesIO
 from pathlib import Path
 
@@ -165,6 +166,7 @@ def main() -> int:
 
     # Artists given a cover by earlier runs, as long as it is still that cover
     # (replace it with a real photo and the artist drops off the list).
+    started = time.time()
     state = {a: d for a, d in load_state().items() if still_ours(root, a, d)}
     missing = set()
     made = 0
@@ -192,6 +194,8 @@ def main() -> int:
     print(f"Album covers used this run      : {made}")
     print(f"Artists using an album cover    : {len(fallback)}")
     print(f"Artists with nothing at all     : {len(missing)}")
+    took = int(time.time() - started)
+    print(f"Took {took // 60}:{took % 60:02d}")
     return 0
 
 

@@ -62,36 +62,6 @@ if not exist "%MUSIC%\" (
     exit /b 1
 )
 
-rem A read-only disk check first, when the settings file says
-rem "check disk before writing = yes" (off by default: on a full iPod it can
-rem take 10 minutes or more). Writing to a disk that already has errors can
-rem spread them, so on errors stop and say how to repair it. chkdsk's own
-rem messages show while it works; a question it asks, even read only
-rem ("Convert lost chains to files?"), is answered N for you: read only, the
-rem answer changes nothing.
-findstr /r /i /c:"^ *check disk before writing *= *yes" "iPod Liner Notes settings.txt" >nul 2>&1
-if errorlevel 1 goto :disk_done
-echo.
-echo %HEAD%▸ Checking the iPod's disk, read only%OFF%
-echo %DIM%  · On a full iPod this can take 10 minutes or more; chkdsk's own messages show%OFF%
-echo %DIM%    below. It changes nothing, so Ctrl+C is safe.%OFF%
-echo %DIM%  · Windows will say "Access is denied" and that the volume is in use: that's%OFF%
-echo %DIM%    normal. The check only reads the iPod, which it can do while it's in use.%OFF%
-echo N| chkdsk %IPOD%
-if errorlevel 3 (
-    echo.
-    echo %BAD%  x The disk check found errors on the iPod, or couldn't run. Nothing has%OFF%
-    echo %BAD%    been written to it.%OFF%
-    echo     To repair it: close any programs and File Explorer windows using the
-    echo     iPod, open PowerShell as administrator and run:  echo N ^| chkdsk %IPOD% /f /x
-    echo     Then run this file again.
-    echo.
-    pause
-    exit /b 1
-)
-echo %OK%  ✓%OFF% Disk OK
-:disk_done
-
 echo.
 echo %HEAD%▸ Artist photos (1 of 6)%OFF%
 echo %DIM%  · Artists showing an album cover are searched for again, and keep the cover%OFF%
@@ -173,6 +143,31 @@ if "%DBRESULT%%ARTRESULT%"=="donedone" python library_state.py save %IPOD%\
 
 :library_done
 
+rem A read-only disk check last, when the settings file says
+rem "check disk before writing = yes" (off by default: on a full iPod it can
+rem take 10 minutes or more). Last, because chkdsk leaves Windows reading the
+rem iPod's folders afresh, which makes any step after it slower. chkdsk's own
+rem messages show while it works; a question it asks, even read only
+rem ("Convert lost chains to files?"), is answered N for you: read only, the
+rem answer changes nothing.
+set "DISKRESULT=skipped - check disk before writing = no"
+findstr /r /i /c:"^ *check disk before writing *= *yes" "iPod Liner Notes settings.txt" >nul 2>&1
+if errorlevel 1 goto :disk_done
+echo.
+echo %HEAD%▸ Checking the iPod's disk, read only%OFF%
+echo %DIM%  · On a full iPod this can take 10 minutes or more; chkdsk's own messages show%OFF%
+echo %DIM%    below. It changes nothing, so Ctrl+C is safe.%OFF%
+echo %DIM%  · Windows will say "Access is denied" and that the volume is in use: that's%OFF%
+echo %DIM%    normal. The check only reads the iPod, which it can do while it's in use.%OFF%
+echo N| chkdsk %IPOD%
+if errorlevel 3 (
+    set "DISKRESULT=FAILED - errors found, see below"
+    goto :disk_done
+)
+set "DISKRESULT=done - no problems found"
+echo %OK%  ✓%OFF% Disk OK
+:disk_done
+
 echo.
 echo %HEAD%▸ iPod Liner Notes finished%OFF%
 call :result "Artist photos     " "%PHOTORESULT%"
@@ -180,11 +175,24 @@ call :result "Artist bios       " "%BIORESULT%"
 call :result "Liner notes       " "%NOTESRESULT%"
 call :result "Database update   " "%DBRESULT%"
 call :result "Art cache update  " "%ARTRESULT%"
+call :result "Disk check        " "%DISKRESULT%"
 echo %DIM%  · Lists saved beside this file: "Artists using album cover.txt",%OFF%
 echo %DIM%    "Artists without photos.txt", "Artists without bios.txt" and%OFF%
 echo %DIM%    "Albums without notes.txt"%OFF%
 echo %DIM%  · If a step failed, run it on the iPod instead: Settings ^> General%OFF%
 echo %DIM%    Settings ^> System ^> Library Maintenance%OFF%
+if "%DISKRESULT:~0,6%"=="FAILED" (
+    echo.
+    echo %BAD%  x The disk check found errors on the iPod, or couldn't run. Repair it%OFF%
+    echo %BAD%    before writing anything else to it:%OFF%
+    echo     close any programs and File Explorer windows using the iPod, open
+    echo     PowerShell as administrator and run:  echo N ^| chkdsk %IPOD% /f /x
+    echo     Then run this file again.
+    if defined PODBOX_IPOD exit /b 1
+    echo.
+    pause
+    exit /b 1
+)
 rem Run from Update iPod.bat, which says when to eject and pauses once at the end
 if defined PODBOX_IPOD exit /b 0
 echo   Now eject the iPod in File Explorer. It restarts itself to load the changes.

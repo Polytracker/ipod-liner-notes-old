@@ -30,5 +30,34 @@ class ArtistFolders(unittest.TestCase):
             self.assertEqual([p.name for p in old], ["Air", "Bonobo", "Loose"])
 
 
+class SearchRecord(unittest.TestCase):
+    """The photo step's search record is on the iPod: a run that finds
+    nothing new leaves it untouched."""
+    def run_step(self, music):
+        args = af.build_parser().parse_args(["artist", str(music), "--quiet-skips"])
+        af.run_artist(music, args, af.Credentials(), None, af.RateLimiter(args))
+
+    def test_unchanged_record_is_not_rewritten(self):
+        with tempfile.TemporaryDirectory() as d:
+            music = Path(d)
+            (music / "Air/Moon Safari").mkdir(parents=True)
+            (music / "Air/Moon Safari/01.flac").write_bytes(b"x")
+            (music / "Air/folder.jpg").write_bytes(b"x")
+            record = music / af.ARTIST_CACHE_FILENAME
+            record.write_text('{"artists": {"air": {"status": "found"}}}', encoding="utf-8")
+            os.utime(record, (1, 1))
+            self.run_step(music)
+            self.assertEqual(record.stat().st_mtime, 1)
+
+    def test_missing_record_is_not_written_when_nothing_was_searched(self):
+        with tempfile.TemporaryDirectory() as d:
+            music = Path(d)
+            (music / "Air/Moon Safari").mkdir(parents=True)
+            (music / "Air/Moon Safari/01.flac").write_bytes(b"x")
+            (music / "Air/folder.jpg").write_bytes(b"x")
+            self.run_step(music)
+            self.assertFalse((music / af.ARTIST_CACHE_FILENAME).exists())
+
+
 if __name__ == "__main__":
     unittest.main()

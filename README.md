@@ -195,9 +195,13 @@ If Windows shows **"Windows protected your PC"** the first time, click
 file.
 
 Before writing anything, both the `.bat` and `Run liner notes pages.ps1` run a
-read-only disk check of the iPod (about a minute). If it finds errors they
-stop with nothing written, and say how to repair the disk: writing to a
-damaged disk spreads the damage.
+read-only disk check of the iPod. On a full iPod it can take 10 minutes or
+more; chkdsk's own messages show while it works, and any question it asks
+("Convert lost chains to files?") is answered for you, since a read-only
+check changes nothing whatever the answer. If it finds errors they stop
+with nothing written, and say how to repair the disk: writing to a damaged
+disk spreads the damage. To skip it, set `check disk before writing = no`
+in the settings file.
 
 ### Track notes and credits
 
@@ -316,6 +320,7 @@ save; it takes effect on the next run.
 | `notes recheck days` | `365` | The same for an album's liner notes |
 | `banners` | `yes` | Fetch the banner pictures. `no` writes the text only |
 | `refresh after podbox install` | `no` | Whether the PodBox install script runs the `.bat` after every install. `no` runs it only when there is new music or the database was rebuilt (see **Running it when you install PodBox**) |
+| `check disk before writing` | `yes` | Whether the `.bat`, the PowerShell script and the PodBox install script check the iPod's disk, read only, before writing to it. It finds damage Windows doesn't always warn about, but can take 10 minutes or more on a full iPod |
 | `discogs token` | empty | Your Discogs personal token, an extra source for both |
 | `deepl key` | empty | Your DeepL key, to translate bios and notes for artists who don't work in English (see **Translation**) |
 
@@ -498,7 +503,7 @@ the same text twice. A whole library uses a small part of the free allowance.
 | Database or art cache step says FAILED | Switch the iPod on once with PodBox, then try again, or run the update on the iPod (see **Updating the iPod's database**). |
 | Track notes or credits say **Run ids.py first** | Run `python ids.py` in the tool's folder, then run them again. |
 | `running scripts is disabled on this system` | Start the PowerShell script with `powershell -ExecutionPolicy Bypass -File ".\Run liner notes pages.ps1"`, as shown in **Track notes and credits**. |
-| The disk check found errors | Close any Explorer windows on the iPod, open PowerShell as administrator and run `chkdsk G: /f` (with your iPod's drive letter), then run the tool again. |
+| The disk check found errors | Close any Explorer windows on the iPod, open PowerShell as administrator and run `chkdsk G: /f` (with your iPod's drive letter), then run the tool again. If it asks "Convert lost chains to files?", **N** is the better answer on an iPod: the lost pieces are half-written caches the player makes again. |
 | An album's pages are missing or about the wrong edition | If it's in **Albums not identified.txt**, that says what was tried and why it was turned down. Tagging it in MusicBrainz Picard puts its IDs in the tags, and `ids.py` uses those first. |
 
 ---

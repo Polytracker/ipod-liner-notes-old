@@ -21,18 +21,28 @@ if (-not $conf["IPOD"] -or -not (Test-Path $conf["MUSIC"])) {
 $ipod = $conf["IPOD"] + "\"
 $music = $conf["MUSIC"]
 
-# A read-only disk check first. Writing to a disk that already has errors can
-# spread them, so stop and say how to repair it.
-Write-Host "Checking the iPod's disk, read only (about a minute)..."
-chkdsk $conf["IPOD"] | Out-Null
-if ($LASTEXITCODE -ge 3) {
-    Write-Host "The disk check found errors on the iPod, or couldn't run. Nothing has been written to it."
-    Write-Host "To repair it: close the Claude app and any Explorer windows on the iPod,"
-    Write-Host "open PowerShell as administrator and run:  chkdsk $($conf['IPOD']) /f"
-    Write-Host "Then run this again."
-    exit 1
+# A read-only disk check first, unless the settings file says
+# "check disk before writing = no" (on a full iPod it can take 10 minutes or
+# more). Writing to a disk that already has errors can spread them, so on
+# errors stop and say how to repair it. chkdsk's own messages show while it
+# works; a question it asks, even read only ("Convert lost chains to
+# files?"), is answered N: read only, the answer changes nothing.
+if (Select-String -Path "iPod Liner Notes settings.txt" -Pattern '^\s*check disk before writing\s*=\s*no' -Quiet) {
+    Write-Host "Disk check skipped: check disk before writing = no in the settings file."
+} else {
+    Write-Host "Checking the iPod's disk, read only. On a full iPod this can take 10 minutes"
+    Write-Host "or more; chkdsk's own messages show below while it works. It changes"
+    Write-Host "nothing, so Ctrl+C is safe."
+    'N' | chkdsk $conf["IPOD"]
+    if ($LASTEXITCODE -ge 3) {
+        Write-Host "The disk check found errors on the iPod, or couldn't run. Nothing has been written to it."
+        Write-Host "To repair it: close any programs and File Explorer windows using the iPod,"
+        Write-Host "open PowerShell as administrator and run:  chkdsk $($conf['IPOD']) /f"
+        Write-Host "Then run this again."
+        exit 1
+    }
+    Write-Host "Disk OK."
 }
-Write-Host "Disk OK."
 
 Write-Host "== 1 of 4: artist bios"
 python artist_bios.py $music --ipod $ipod --retry-not-found 2>&1 | Tee-Object "bios log.txt"

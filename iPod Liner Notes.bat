@@ -44,15 +44,27 @@ if not exist "%MUSIC%\" (
     exit /b 1
 )
 
-rem A read-only disk check first. Writing to a disk that already has errors
-rem can spread them, so stop and say how to repair it.
-echo Checking the iPod's disk, read only (about a minute)...
-chkdsk %IPOD% >nul 2>&1
+rem A read-only disk check first, unless the settings file says
+rem "check disk before writing = no" (on a full iPod it can take 10 minutes
+rem or more). Writing to a disk that already has errors can spread them, so
+rem on errors stop and say how to repair it. chkdsk's own messages show while
+rem it works; a question it asks, even read only ("Convert lost chains to
+rem files?"), is answered N for you: read only, the answer changes nothing.
+findstr /r /i /c:"^ *check disk before writing *= *no" "iPod Liner Notes settings.txt" >nul 2>&1
+if not errorlevel 1 (
+    echo Disk check skipped: check disk before writing = no in the settings file.
+    echo.
+    goto :disk_done
+)
+echo Checking the iPod's disk, read only. On a full iPod this can take 10 minutes
+echo or more; chkdsk's own messages show below while it works. It changes
+echo nothing, so Ctrl+C is safe.
+echo N| chkdsk %IPOD%
 if errorlevel 3 (
     echo.
     echo The disk check found errors on the iPod, or couldn't run.
     echo Nothing has been written to it.
-    echo To repair it: close the Claude app and any Explorer windows on the
+    echo To repair it: close any programs and File Explorer windows using the
     echo iPod, open PowerShell as administrator and run:  chkdsk %IPOD% /f
     echo Then run this file again.
     echo.
@@ -61,6 +73,7 @@ if errorlevel 3 (
 )
 echo Disk OK.
 echo.
+:disk_done
 
 echo ============================================================
 echo  Step 1 of 6: fetching artist photos online

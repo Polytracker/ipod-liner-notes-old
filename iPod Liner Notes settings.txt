@@ -38,6 +38,12 @@ banners = yes
 # had to be rebuilt.
 refresh after podbox install = no
 
+# yes or no: whether to check the iPod's disk, read only, before writing to it.
+# It finds damage Windows doesn't always warn about (such as files sharing
+# space) before writing makes it worse, but on a full iPod it can take 10
+# minutes or more. Any question the check asks is answered for you.
+check disk before writing = yes
+
 # Your Discogs personal token, an extra source. Leave empty to skip Discogs.
 discogs token =
 

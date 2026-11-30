@@ -1005,14 +1005,19 @@ def process_album_folder(folder: Path, args: argparse.Namespace, creds: Credenti
 def run_artist(root: Path, args: argparse.Namespace, creds: Credentials, session: requests.Session, limiter: RateLimiter) -> int:
     cache_path=root/ARTIST_CACHE_FILENAME; cache=load_cache(cache_path,"artists"); folders=get_artist_folders(root)
     print("\n=== Artist artwork ==="); print(f"Artist folders : {len(folders)}"); print(f"Cache file     : {cache_path}")
-    saved=0; by={}
+    saved=0; by={}; have=0
     try:
         for i,folder in enumerate(folders,1):
+            output=folder/args.output_name
+            if args.quiet_skips and output.exists() and not args.overwrite and not is_standin(output):
+                have+=1; continue
             print(f"\n--- Artist {i}/{len(folders)} ---")
             ok,src=process_artist_folder(folder,args,creds,session,limiter,cache)
             if ok: saved+=1; by[src]=by.get(src,0)+1
     finally: save_cache(cache_path,cache)
-    print("\nArtist summary\n--------------"); print(f"Artist folders scanned : {len(folders)}"); print(f"Artist artwork saved   : {saved}")
+    print("\nArtist summary\n--------------"); print(f"Artist folders scanned : {len(folders)}")
+    if args.quiet_skips: print(f"Already had a photo    : {have}")
+    print(f"Artist artwork saved   : {saved}")
     for src,count in sorted(by.items()): print(f"  {src:<18}: {count}")
     return 0
 
@@ -1136,6 +1141,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--overwrite", action="store_true", help="Replace existing artwork")
     p.add_argument("--dry-run", action="store_true", help="Show what would happen without writing images")
     p.add_argument("--retry-not-found", action="store_true", help="Retry cached not-found items")
+    p.add_argument("--quiet-skips", action="store_true", help="Count artists that already have artwork instead of listing them")
     p.add_argument("--ignore-cache", action="store_true", help="Ignore cached decisions")
     p.add_argument("--no-theaudiodb", action="store_true", help="Disable TheAudioDB fallback")
     p.add_argument("--no-deezer", action="store_true", help="Disable Deezer artist pictures")

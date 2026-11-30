@@ -26,7 +26,7 @@ did is included here, unchanged, alongside the new artist bios and liner notes.
 > - **Written with AI.** The changes to `art_fetch.py`, and all the other
 >   scripts here (`artist_fallback.py`, `ids.py`, `artist_bios.py`,
 >   `liner_notes.py`, `track_notes.py`, `credits.py`, `translate.py`,
->   `preview.py`, `link_dryrun.py`, `iPod Liner Notes.bat` and
+>   `preview.py`, `link_dryrun.py`, `library_state.py`, `iPod Liner Notes.bat` and
 >   `Run liner notes pages.ps1`), were written with the help of Claude, an AI
 >   assistant made by Anthropic, at my direction.
 >   I've used them on my own iPod Classic, but they haven't been tested more
@@ -134,6 +134,7 @@ You should now have these files in that folder:
 | `track_notes.py` | Writes notes for songs with their own write-up, for the Track page. |
 | `credits.py` | Writes each album's credits for the Credits page. |
 | `translate.py` | Translates text for artists who don't work in English, when you add a DeepL key. |
+| `library_state.py` | Tells the `.bat` whether anything on the iPod has changed since the last update, so it can skip the database and art cache. |
 | `preview.py`, `link_dryrun.py` | Checking tools for changing the scripts; you don't need them (see `DEVELOPING.md`). |
 | `iPod Liner Notes settings.txt` | Settings for the pages (see [Settings](#settings)). |
 
@@ -227,12 +228,14 @@ pages don't need.
 
 | Step | What happens |
 |---|---|
-| 1. Fetch photos | Looks for a photo of each artist that doesn't have one yet, including artists showing an album cover in place of one. A cover is replaced only when a real photo is found. Artists with a real photo already are skipped. |
+| 1. Fetch photos | Looks for a photo of each artist that doesn't have one yet, including artists showing an album cover in place of one. A cover is replaced only when a real photo is found. Artists with a real photo already are skipped, and counted rather than listed. |
 | 2. Album cover fallback | Any artist still without a photo gets the cover of their biggest album, squared, instead. |
 | 3. Fetch bios | Writes a bio and banner for each artist that doesn't have one yet (see **Artist bios** below). Runs only if the PodBox on your iPod has the Liner Notes viewer. |
 | 4. Fetch liner notes | Writes notes for each album that doesn't have them yet (see **Liner notes** below). Runs only if the PodBox on your iPod has the Liner Notes viewer. |
-| 5. Update database | Runs PodBox's database tool on the iPod. |
-| 6. Update art cache | Runs PodBox's art cache tool, so the new pictures show straight away. |
+| 5. Update database | Runs PodBox's database tool on the iPod. Skipped when nothing it reads has changed since the last update (see below). |
+| 6. Update art cache | Runs PodBox's art cache tool, so the new pictures show straight away. Skipped along with step 5. |
+
+Before steps 5 and 6, the `.bat` lists the files on the iPod with their sizes and dates (a second or two) and compares them with the last update where both steps finished. When no music, picture or PodBox version has changed, both are skipped, saving about a minute and a half. Anything new, retagged, replaced or removed, a new PodBox build, a missing database or no record of a last update, and both run as before.
 
 At the end it prints a summary, and saves these lists in the tool's folder:
 
@@ -584,7 +587,7 @@ credits, with a log of each.
 
 ## Checking changes
 
-`python -m pytest -q` (after `pip install pytest`) runs about 105 offline
+`python -m pytest -q` (after `pip install pytest`) runs about 110 offline
 checks of the cases that have tripped real runs: the wrong edition or a song
 or video taken for an album, lost quote marks, untidy scores, reissue years,
 names too long for the iPod, credit groups and role names, the file formats,

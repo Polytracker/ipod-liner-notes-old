@@ -6,10 +6,10 @@ rem Run from the folder this file is in, so it finds the .py files
 cd /d "%~dp0"
 set "PYTHONIOENCODING=utf-8"
 
-for %%F in (art_fetch.py artist_fallback.py artist_bios.py liner_notes.py translate.py) do (
+for %%F in (art_fetch.py artist_fallback.py artist_bios.py liner_notes.py translate.py library_state.py) do (
     if not exist "%%F" (
         echo Can't find %%F.
-        echo Put this file in the same folder as the five .py files it runs.
+        echo Put this file in the same folder as the six .py files it runs.
         echo.
         pause
         exit /b 1
@@ -78,13 +78,12 @@ echo.
 echo ============================================================
 echo  Step 1 of 6: fetching artist photos online
 echo ============================================================
-echo Artists that already have a real photo are skipped. Artists showing an
-echo album cover are searched for again, and keep the cover if none is found.
-echo Artists with no photo found are skipped automatically.
-echo Press Ctrl+C at any time to stop.
+echo Artists that already have a real photo are counted, not listed. Artists
+echo showing an album cover are searched for again, and keep the cover if none
+echo is found. Press Ctrl+C at any time to stop.
 echo.
 
-python art_fetch.py artist "%MUSIC%" --retry-not-found
+python art_fetch.py artist "%MUSIC%" --retry-not-found --quiet-skips
 
 echo.
 echo ============================================================
@@ -142,6 +141,23 @@ if errorlevel 1 (set "NOTESRESULT=FAILED - see messages above") else (set "NOTES
 
 :notes_done
 
+rem The database and art cache are read from the music, the pictures and the
+rem PodBox build. When none of those has changed since both last succeeded,
+rem there's nothing for either to do, and checking takes a second or two
+rem instead of a minute and a half. A missing database is always rebuilt.
+echo.
+echo Checking what has changed on the iPod since the last update...
+set "SAME="
+if exist "%IPOD%\.rockbox\library\database\database_idx.tcd" (
+    python library_state.py check %IPOD%\ && set "SAME=1"
+)
+if defined SAME (
+    set "DBRESULT=skipped - nothing changed since the last update"
+    set "ARTRESULT=skipped - nothing changed since the last update"
+    echo The database and art cache are already up to date: steps 5 and 6 skipped.
+    goto :library_done
+)
+
 echo.
 echo ============================================================
 echo  Step 5 of 6: updating the music database
@@ -155,6 +171,10 @@ echo  Step 6 of 6: updating the art cache
 echo ============================================================
 "%TOOLS%\artcache_pb.exe" %IPOD%\
 if errorlevel 1 (set "ARTRESULT=FAILED - see messages above") else (set "ARTRESULT=done")
+
+if "%DBRESULT%%ARTRESULT%"=="donedone" python library_state.py save %IPOD%\
+
+:library_done
 
 echo.
 echo ------------------------------------------------------------

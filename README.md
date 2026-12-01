@@ -1,12 +1,12 @@
 # iPod Liner Notes (the older tool)
 
-> **The newer iPod Liner Notes is the
-> [notes wiki](https://github.com/Polytracker/podbox-notes-wiki)**: a whole
-> linked wiki of artist, album, credits and track pages for PodBox's Liner
-> Notes and Biographies viewer, updated in one click by its `Update iPod.bat`.
-> This repository is still part of it: Update iPod runs its
-> `iPod Liner Notes.bat` for the artist photos and the iPod's database and
-> art cache. Keep it in a folder beside the notes wiki's.
+> **You don't need this repository.** The
+> [notes wiki](https://github.com/Polytracker/podbox-notes-wiki) is iPod
+> Liner Notes now: one download, and its `Update iPod.bat` writes a whole
+> linked wiki for PodBox's Liner Notes and Biographies viewer, finds the
+> artist photos and updates the iPod's database and art cache. It carries
+> copies of the scripts here. This repository stays for its PowerShell pages
+> script and for Polytracker's own older Liner Notes build.
 
 Artist photos, artist bios, album and track notes, and album credits for an
 iPod running PodBox.
